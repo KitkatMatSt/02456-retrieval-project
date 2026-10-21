@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# temporary scripts
+scripts/
+
+# my journal
+mynote.ipynb
