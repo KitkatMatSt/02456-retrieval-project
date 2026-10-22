@@ -5,8 +5,8 @@ from src.data_utils.download_retrieval_datasets import get_fiqa_dataset, get_squ
 
 class Corpus:
     def __init__(self, dataset_name: str, base_dir: str):
-        self.dataset_name = dataset_name
-        if not os.path.exists(f'{base_dir}/{self.dataset_name}'):
+        self.dataset_name = dataset_name      
+        if not os.path.exists(f'{base_dir}/{self.dataset_name}'):  # check if cache exists locally
             raw_data_dir = f'{base_dir}/raw'
             os.makedirs(raw_data_dir, exist_ok=True)
             # load and process data
@@ -81,6 +81,8 @@ class Corpus:
             for i in range(len(self.ds[key])):
                 query_ids.append(f'q{q_id_counter}')
                 documents = self.ds[key]['text'][i]
+                if isinstance(documents, str):
+                   documents = [documents]
                 relevant_ids = []
                 for doc in documents:
                     relevant_ids.append(f'doc{doc_id_counter}')

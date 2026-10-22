@@ -1,10 +1,10 @@
 """
 A generic document class 
 """
-class Document:
+class Document: # a lightweight data carrier
     def __init__(self, text: str, _id: str) -> None:
         self.text = text
-        self._id = _id
+        self._id = _id 
         
     def GetId(self):
         return self._id
