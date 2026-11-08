@@ -227,3 +227,14 @@ scripts/
 
 # my journal
 mynote.ipynb
+14days.md
+
+# data
+data/
+
+# scripts for check
+check_data.py
+test_tfidf.py
+
+# plan
+1w-plan.md
