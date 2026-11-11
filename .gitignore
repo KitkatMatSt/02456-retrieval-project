@@ -229,6 +229,7 @@ scripts/
 mynote.ipynb
 14days.md
 
+
 # data
 data/
 
@@ -238,3 +239,4 @@ test_tfidf.py
 
 # plan
 1w-plan.md
+*.docx
