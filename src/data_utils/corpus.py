@@ -19,6 +19,7 @@ class Corpus:
             shutil.rmtree(f'{base_dir}/raw')
         else:
             self.ds = load_from_disk(f'{base_dir}/{self.dataset_name}')
+            self.relevant_ids = self.__assign_ids() # the fix: to ensure relevant_ids are assigned when the dataset is loaded from the disk
 
 
     @property
@@ -93,8 +94,11 @@ class Corpus:
                 relevant_document_ids[f'q{q_id_counter}'] = relevant_ids
                 q_id_counter += 1
                 
-            self.ds[key] = self.ds[key].add_column('query_id', query_ids)
-            self.ds[key] = self.ds[key].add_column('document_id', document_ids)
+            # Only add columns if they do not exist yet in the dataset
+            if 'query_id' not in self.ds[key].column_names:
+                self.ds[key] = self.ds[key].add_column('query_id', query_ids)
+            if 'document_id' not in self.ds[key].column_names:
+                self.ds[key] = self.ds[key].add_column('document_id', document_ids)
 
         return relevant_document_ids
             
