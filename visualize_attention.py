@@ -75,7 +75,7 @@ def main(cfg):
     corpus = Corpus(dataset_name=cfg.dataset.name, base_dir=f"{cfg.base_path}/retrieval_data")
     dpr = DPR(cfg=cfg, documents=corpus.all_documents, build_index=False)
 
-    sample_idx = 0
+    sample_idx = 25
     query_id = corpus.test["query_id"][sample_idx]
     query_text = corpus.test["question"][sample_idx]
 
