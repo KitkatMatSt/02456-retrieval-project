@@ -1,22 +1,44 @@
-# 02456-retrieval-project
-This codebase is a starting points for student's project work in the 02456 Deep Learning course (Fall 2026).
+## 🗂️ Project Structure
 
-
-02456-retrieval-project-main/
-├── config/                  # Experiment configurations (Hydra)
-│   ├── dataset/             # fiqa.yaml, squad.yaml
-│   └── retriever/           # bm25.yaml, tf_idf.yaml, dpr.yaml
+```text
+02456-retrieval-project/
+├── .vscode/
+├── checkpoints/                    # Trained weights (*.pt)
+├── config/                         # Hydra configs
+│   ├── dataset/                    
+│   ├── model/                      
+│   ├── retriever/                  
+│   └── fiqa_experiment.yaml        # Main experiment config
 ├── src/
-│   ├── data_utils/          # [Task 1] Dataset loading & preprocessing
+│   ├── data_utils/                 # Data loading & preprocessing
+│   │   ├── __init__.py
+│   │   ├── corpus.py
+│   │   ├── dataset.py
+│   │   ├── document.py
+│   │   ├── download_retrieval... 
+│   │   └── query.py
+│   ├── evaluation/
+│   │   └── metrics.py              # Precision@k, Recall@k, MRR
 │   ├── retrievers/
-│   │   ├── tf_idf.py        # [Task 2] Formula-exact TF-IDF
-│   │   ├── bm25.py          # [Task 3] BM25 with length normalization & saturation
-│   │   ├── dpr.py           # [Task 5] Dense index & nearest neighbor search
-│   │   └── models/
-│   │       └── encoder.py   # [Task 4] Custom Multi-Head Attention & Pooling
+│   │   ├── models/
+│   │   │   ├── __init__.py
+│   │   │   └── encoder.py          # Transformer encoder & pooling
+│   │   ├── __init__.py
+│   │   ├── base_retriever.py       
+│   │   ├── bm25.py                 # BM25 scoring
+│   │   ├── dpr.py                  # Dense retrieval
+│   │   ├── tf_idf.py               # TF-IDF scoring
+│   │   └── utils.py
 │   ├── training/
-│   │   ├── loss.py          # [Task 6] In-batch negatives contrastive NLL loss
-│   │   └── trainer.py       # [Task 7] Training loop & validation checkpoints
-│   └── evaluation/
-│       └── metrics.py       # [Task 8] Precision@k, Recall@k, MRR
-└── main.py                  # Entry point connecting pipeline components
+│   │   ├── __init__.py
+│   │   ├── loss.py                 # Contrastive NLL loss
+│   │   └── trainer.py              # Training loop
+│   └── __init__.py
+├── .gitignore
+├── LICENSE
+├── README.md
+├── main.py                         # Pipeline entry point
+├── pyproject.toml
+├── requirements.txt
+└── visualize_attention.py          # Attention heatmap generator
+```
