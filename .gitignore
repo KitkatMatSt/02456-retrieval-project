@@ -233,10 +233,13 @@ mynote.ipynb
 # data
 data/
 
-# scripts for check
+# scripts for check & search
 check_data.py
 test_tfidf.py
+toy.py
+search_corpus.py
 
-# plan
+# plan & report
 1w-plan.md
 *.docx
+*.pdf
