@@ -37,31 +37,31 @@ def plot_attention_grid(attn_maps, tokens, title, save_path):
     plt.close(fig)
 
 
-def plot_cls_attention(attn_maps, tokens, title, save_path):
+def plot_mean_received_attention(attn_maps, tokens, valid_len, title, save_path, figsize=(10, 7), x_fontsize=9):
     seq_len = len(tokens)
     n_layers = len(attn_maps)
     n_heads = attn_maps[0].shape[1]
 
-    cls_rows = []
+    rows = []
     row_labels = []
-    for l_idx in range(n_layers):
-        for h_idx in range(n_heads):
-            cls_weights = attn_maps[l_idx][0, h_idx, 0, :seq_len].detach().cpu().numpy()
-            cls_rows.append(cls_weights)
-            row_labels.append(f"L{l_idx + 1}-H{h_idx + 1}")
+    for layer_idx in range(n_layers):
+        for head_idx in range(n_heads):
+            mean_weights = attn_maps[layer_idx][0, head_idx, :valid_len, :seq_len].mean(dim=0).detach().cpu().numpy()
+            rows.append(mean_weights)
+            row_labels.append(f"L{layer_idx + 1}-H{head_idx + 1}")
 
-    fig, ax = plt.subplots(figsize=(10, 7))
-    im = ax.imshow(cls_rows, cmap="magma", aspect="auto", vmin=0.0)
+    fig, ax = plt.subplots(figsize=figsize)
+    im = ax.imshow(rows, cmap="magma", aspect="auto", vmin=0.0)
 
     ax.set_xticks(range(seq_len))
-    ax.set_xticklabels(tokens, rotation=45, ha="right", fontsize=9)
+    ax.set_xticklabels(tokens, rotation=45, ha="right", fontsize=x_fontsize)
     ax.set_yticks(range(len(row_labels)))
     ax.set_yticklabels(row_labels, fontsize=8)
-    ax.set_xlabel("Token")
+    ax.set_xlabel("Key Token")
     ax.set_ylabel("Layer - Head")
     ax.set_title(title, fontsize=12)
 
-    plt.colorbar(im, ax=ax, label="Attention Weight")
+    plt.colorbar(im, ax=ax, label="Mean Attention Received")
     plt.tight_layout()
     plt.savefig(save_path, dpi=200, bbox_inches="tight")
     plt.close(fig)
@@ -85,9 +85,9 @@ def main(cfg):
     doc_text = doc_lookup[rel_doc_ids[0]]
 
     print("Query:", query_text)
-    print("Document:", doc_text[:150])
+    print("Document:", doc_text[:250])
 
-    ckpt_path = f"checkpoints/dpr_{cfg.dataset.name}.pt"
+    ckpt_path = f"checkpoints/dpr_{cfg.dataset.name}_mean.pt"
     dpr.dual_encoder.load_state_dict(torch.load(ckpt_path, map_location=dpr.device))
     dpr.dual_encoder.eval()
 
@@ -105,25 +105,30 @@ def main(cfg):
             f"Query Self-Attention (Layer 1 vs. Layer {len(q_attn_maps)})",
             os.path.join(out_dir, "query_heads_layer1_vs_last.png"),
         )
-        plot_cls_attention(
+        plot_mean_received_attention(
             q_attn_maps,
             q_tokens,
-            "Query [CLS] Attention",
-            os.path.join(out_dir, "query_cls_attention.png"),
+            q_len,
+            "Query Mean Received Attention",
+            os.path.join(out_dir, "query_mean_attention.png"),
         )
 
         d_ids, d_mask = dpr.tokenize([doc_text])
         dpr.dual_encoder.encode_documents(d_ids, d_mask)
         d_attn_maps = dpr.dual_encoder.document_encoder.get_attention_maps()
 
-        d_len = min(int(d_mask[0].sum().item()), 32)
+        d_valid_len = int(d_mask[0].sum().item())
+        d_len = min(d_valid_len, 56)
         d_tokens = dpr.tokenizer.convert_ids_to_tokens(d_ids[0, :d_len].cpu().tolist())
 
-        plot_cls_attention(
+        plot_mean_received_attention(
             d_attn_maps,
             d_tokens,
-            "Document [CLS] Attention (First 32 Tokens)",
-            os.path.join(out_dir, "doc_cls_attention.png"),
+            d_valid_len,
+            f"Document Mean Received Attention (First {d_len} Tokens)",
+            os.path.join(out_dir, "doc_mean_attention.png"),
+            figsize=(14, 7),
+            x_fontsize=7,
         )
 
 
