@@ -1,9 +1,9 @@
-## 🗂️ Project Structure
+## Project Structure
 
 ```text
 02456-retrieval-project/
 ├── .vscode/
-├── checkpoints/                    # Trained weights (*.pt)
+├── checkpoints/                    # Trained weights
 ├── config/                         # Hydra configs
 │   ├── dataset/                    
 │   ├── model/                      
