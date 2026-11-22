@@ -61,15 +61,7 @@ class TransformerEncoderBlock(nn.Module):
 
 
 class TransformerEncoder(nn.Module):
-    def __init__(
-        self,
-        n_layers: int,
-        n_heads: int,
-        emb_dim: int,
-        hidden_dim: int,
-        feed_forward_dim: int,
-        cfg=None,
-    ):
+    def __init__(self, n_layers, n_heads, emb_dim, hidden_dim, feed_forward_dim, cfg=None):
         super().__init__()
         self.n_layers = n_layers
         self.n_heads = n_heads
@@ -80,9 +72,6 @@ class TransformerEncoder(nn.Module):
         self.setup_model()
 
     def setup_model(self):
-        """
-        Instantiate the model.
-        """
         self.model = nn.ModuleList([
             TransformerEncoderBlock(
                 emb_dim=self.emb_dim,
@@ -93,29 +82,24 @@ class TransformerEncoder(nn.Module):
             for _ in range(self.n_layers)
         ])
 
-    def pool(self, x: torch.Tensor) -> torch.Tensor:
-        """
-        Given a batch_size x sequence_length x emb_dim tensor, pool the input along the sequence_length dimension.
-        Returns: A pooled vector of shape batch_size x emb_dim
-        """
+    def pool(self, x, mask=None):
         pooling_type = self.cfg.model.pooling_type if self.cfg is not None else 'mean'
 
         if pooling_type == 'cls':
             return x[:, 0, :]
         elif pooling_type == 'max':
+            if mask is not None:
+                x = x.masked_fill(mask.unsqueeze(-1) == 0, float('-inf'))
             return torch.max(x, dim=1).values
         elif pooling_type == 'mean':
             return torch.mean(x, dim=1)
         else:
             raise ValueError(f"Unknown pooling_type: {pooling_type}")
 
-    def forward(self, x: torch.Tensor, mask: torch.Tensor = None) -> torch.Tensor:
-        """
-        Run a forward pass on the model.
-        """
+    def forward(self, x, mask=None):
         for layer in self.model:
             x = layer(x, mask=mask)
-        return self.pool(x)
+        return self.pool(x, mask=mask)
 
     def get_attention_maps(self):
         return [layer.mhsa.attn_weights for layer in self.model]

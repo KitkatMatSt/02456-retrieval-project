@@ -8,7 +8,7 @@ class DPRLoss(nn.Module):
         super().__init__()
         self.temperature = temperature
 
-    def forward(self, queries: torch.Tensor, documents: torch.Tensor) -> torch.Tensor:
+    def forward(self, queries, documents):
         """
         @param queries: batch_size x embedding_dim
         @param documents: batch_size x embedding_dim
