@@ -1,3 +1,4 @@
+import numpy as np
 import os
 import torch
 import hydra
@@ -37,7 +38,7 @@ def plot_attention_grid(attn_maps, tokens, title, save_path):
     plt.close(fig)
 
 
-def plot_mean_received_attention(attn_maps, tokens, valid_len, title, save_path, figsize=(10, 7), x_fontsize=9):
+def plot_mean_received_attention(attn_maps, tokens, valid_len, title, save_path, figsize=(10, 7), x_fontsize=9, top_k_labels=None):
     seq_len = len(tokens)
     n_layers = len(attn_maps)
     n_heads = attn_maps[0].shape[1]
@@ -53,8 +54,14 @@ def plot_mean_received_attention(attn_maps, tokens, valid_len, title, save_path,
     fig, ax = plt.subplots(figsize=figsize)
     im = ax.imshow(rows, cmap="magma", aspect="auto", vmin=0.0)
 
+    if top_k_labels is not None:
+        top_idx = set(np.mean(rows, axis=0).argsort()[-top_k_labels:])
+        x_labels = [tok if i in top_idx else "" for i, tok in enumerate(tokens)]
+    else:
+        x_labels = tokens
+
     ax.set_xticks(range(seq_len))
-    ax.set_xticklabels(tokens, rotation=45, ha="right", fontsize=x_fontsize)
+    ax.set_xticklabels(x_labels, rotation=45, ha="right", fontsize=x_fontsize)
     ax.set_yticks(range(len(row_labels)))
     ax.set_yticklabels(row_labels, fontsize=8)
     ax.set_xlabel("Key Token")
@@ -128,7 +135,8 @@ def main(cfg):
             f"Document Mean Received Attention (First {d_len} Tokens)",
             os.path.join(out_dir, "doc_mean_attention.png"),
             figsize=(14, 7),
-            x_fontsize=7,
+            x_fontsize=10,
+            top_k_labels=12,
         )
 
 
